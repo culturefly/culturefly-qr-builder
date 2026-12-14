@@ -608,6 +608,15 @@ document.querySelectorAll('[data-step]').forEach(btn => {
 addKVBtn.addEventListener('click', () => addKVRow());
 clearKVBtn.addEventListener('click', () => { kvContainer.innerHTML = ""; makePreview(); });
 
+/* ---------- Search ---------- */
+/* Extra spellings people might type. Add more as "Exact title": ["spelling"]. */
+const SEARCH_ALIASES = { "M3GAN": ["megan"] };
+
+/* Ignores case, spaces and punctuation, and treats "&" as "and". */
+const squash = text => text.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]/g, "");
+const matches = (option, query) =>
+  [option, ...(SEARCH_ALIASES[option] || [])].some(name => squash(name).includes(squash(query)));
+
 /* ---------- Custom dropdowns ---------- */
 /* The hidden <select> still holds the value, so the URL logic reads it as before. */
 function enhanceSelect(select){
@@ -641,8 +650,8 @@ function enhanceSelect(select){
   value.textContent = select.value;
 
   function render(){
-    const q = (search?.value || "").trim().toLowerCase();
-    shown = [...select.options].map(o => o.value).filter(v => v.toLowerCase().includes(q));
+    const q = search?.value || "";
+    shown = [...select.options].map(o => o.value).filter(v => matches(v, q));
     list.innerHTML = "";
     shown.forEach((v, i) => {
       const li = document.createElement("li");
