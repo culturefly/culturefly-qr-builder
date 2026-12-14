@@ -20,175 +20,146 @@
 
   <style>
     :root {
-      --bg: #0b0d10;
-      --card: #12161b;
-      --ink: #e9eef4;
-      --muted: #a7b2bf;
-      --radius: 16px;
-      --accent: #1f2b3d;
-
+      --bg: #0a0e14;
+      --card: #121924;
+      --field: #0a0f17;
+      --line: #263245;
+      --line-hi: #3d4e69;
+      --ink: #eef3f9;
+      --muted: #94a3b8;
+      --accent: #8fb4ff;
+      --pill: 999px;
+      --h: 52px;
       --glow-hue: 222deg;
-      --spring-duration: 1.33s;
     }
 
-    @property --shimmer {
-      syntax: "<angle>";
-      inherits: false;
-      initial-value: 33deg;
-    }
+    @property --shimmer { syntax: "<angle>"; inherits: false; initial-value: 33deg; }
     @keyframes shimmer { 0% { --shimmer: 0deg; } 100% { --shimmer: 360deg; } }
     @keyframes shine { 0% {opacity:0;} 15% {opacity:1;} 55% {opacity:1;} 100% {opacity:0;} }
     @keyframes text { 0% {background-position: 100% center;} 100% {background-position: -100% center;} }
 
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { color-scheme: dark; }
     body {
-      margin: 0;
-      background: linear-gradient(120deg, #0b0d10 0%, #111720 100%);
+      margin: 0; min-height: 100vh;
+      background: var(--bg) radial-gradient(900px 500px at 85% 0%, #17233a 0%, transparent 70%) no-repeat;
       color: var(--ink);
-      font-family: 'Rubik', sans-serif;
+      font-family: 'Rubik', system-ui, sans-serif;
+      font-size: 14px;
     }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 48px 20px 56px; }
 
-    h1 {
-      font-family: 'Oswald', sans-serif;
-      font-size: 3.3rem;
-      font-weight: 400 !important;
-      text-align: left;
-      margin-bottom: 0;
+    h1 { font-family: 'Oswald', sans-serif; font-weight: 400; font-size: clamp(2.2rem, 6vw, 3.2rem); line-height: 1.1; margin: 0; }
+    .sub-header { color: var(--muted); margin: 6px 0 28px; }
+    h2 { font-size: 16px; font-weight: 500; margin: 0 0 20px; }
+
+    .grid { display: grid; gap: 20px; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); align-items: start; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 32px; padding: 26px; }
+    .qr-card { position: sticky; top: 20px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } .qr-card { position: static; } }
+
+    .field { min-width: 0; }
+    label, .label { display: block; font-size: 13px; color: var(--muted); margin: 0 0 7px 6px; }
+    .row  { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+    .row3 { display: grid; gap: 14px; grid-template-columns: 1.2fr 1fr 1fr; margin-top: 16px; }
+    @media (max-width: 620px) { .row, .row3 { grid-template-columns: minmax(0, 1fr); } .card { padding: 20px; border-radius: 28px; } }
+
+    input[type="text"], input[type="number"], .dd-btn, .stepper {
+      width: 100%; height: var(--h);
+      border: 1px solid var(--line); border-radius: var(--pill);
+      background: var(--field); color: var(--ink);
+      font: inherit;
     }
-    .sub-header{
-      font-size: 11px;
-      color: var(--muted);
-      text-align: left;
-      margin: 0 0 24px 0;
-      text-transform:uppercase;
+    input[type="text"] { padding: 0 20px; }
+    input::placeholder { color: #5d6b81; }
+    input[type="text"]:hover, .dd-btn:hover, .stepper:hover { border-color: var(--line-hi); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .stepper:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* Number steppers */
+    .stepper { display: flex; align-items: center; padding: 0 5px; }
+    .stepper input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: center; outline: 0; -moz-appearance: textfield; appearance: textfield; }
+    .stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    .stepper button { width: 40px; height: 40px; padding: 0; flex: none; font-size: 18px; font-weight: 400; }
+
+    /* Custom dropdown */
+    .dd { position: relative; }
+    .dd-native { display: none; }
+    .dd-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 18px 0 20px; text-align: left; font-weight: 400; }
+    .dd-btn:hover { background: var(--field); }
+    .dd-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dd-btn svg { flex: none; color: var(--muted); transition: transform .18s; }
+    .dd.open .dd-btn { border-color: var(--accent); }
+    .dd.open .dd-btn svg { transform: rotate(180deg); }
+    .dd-panel {
+      position: absolute; z-index: 20; top: calc(100% + 8px); left: 0; right: 0; min-width: 240px;
+      background: #172131; border: 1px solid var(--line-hi); border-radius: 26px; padding: 8px;
+      box-shadow: 0 22px 50px rgba(0,0,0,.55);
     }
+    .dd-panel input[type="text"] { margin-bottom: 8px; }
+    .dd-panel input[type="text"]:focus-visible { outline: 0; border-color: var(--accent); }
+    .dd-list:focus-visible { outline: 0; }
+    .dd-list { list-style: none; margin: 0; padding: 0 2px; max-height: 340px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line-hi) transparent; }
+    .dd-opt { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 10px; min-height: var(--h); padding: 8px 20px; border-radius: var(--pill); cursor: pointer; }
+    .dd-opt.active { background: #25344d; }
+    .dd-opt[aria-selected="true"] { background: var(--accent); color: #08101f; font-weight: 500; }
+    .dd-opt[aria-selected="true"].active { box-shadow: inset 0 0 0 2px #fff; }
+    .dd-opt[aria-selected="true"]::after { content: "✓"; }
+    .dd-empty { padding: 12px 16px; color: var(--muted); }
 
-    .wrap {
-      max-width: 1100px;
-      margin: 50px auto;
-      padding: 0 20px 60px;
-    }
-
-    .grid {
-      display: grid;
-      gap: 18px;
-      grid-template-columns: 1.2fr .8fr;
-    }
-    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
-
-    .card {
-      background: var(--card);
-      border: 1px solid #1e2530;
-      border-radius: var(--radius);
-    }
-    .card header {
-      padding: 14px 16px;
-      border-bottom: 1px solid #1e2530;
-      font-weight: 600;
-    }
-    .card .content { padding: 16px; }
-
-    label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 6px;
-      text-transform: uppercase;
-      font-family: 'Rubik', sans-serif;
-    }
-
-    select, input[type="text"], input[type="number"] {
-      width: 100%;
-      padding: 12px 28px 12px 12px;
-      border-radius: 8px;
-      border: 1px solid #2a3542;
-      background: #0d1218;
-      color: var(--ink);
-      font-family: 'Rubik', sans-serif;
-      -webkit-appearance: none;
-      appearance: none;
-      background-image: url('data:image/svg+xml;utf8,\
-        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="%23a7b2bf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>');
-      background-repeat: no-repeat;
-      background-position: right 8px center;
-      background-size: 14px;
-    }
-    select:focus, input:focus { outline: 2px solid #2a3542; outline-offset: 2px; }
-
-    .row { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
-    .row3 { display: grid; gap: 14px; grid-template-columns: 1fr 1fr 1fr; }
-
-    .urlbox { display: flex; gap: 10px; margin-top: 8px; align-items: center; }
-    .url {
-      flex: 1;
-      background: #05070a;
-      border: 1px solid #2a3542;
-      border-radius: 8px;
-      padding: 12px 14px;
-      overflow: auto;
-      font-family: ui-monospace, Menlo, Consolas, monospace;
-      word-break: break-all;
-    }
-
-    .btnrow { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; justify-content: center; }
-    .btnrow--left { justify-content: flex-start; }
-
-    button {
-      border: 1px solid #243041;
-      background: #121721;
-      color: var(--ink);
-      padding: 10px 14px;
-      border-radius: 80px;
-      cursor: pointer;
-      font-weight: 600;
-      font-family: 'Rubik', sans-serif;
-    }
-    button:hover { background: #243041; }
-    button.primary { background: #182332; }
-
-    .qrWrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-    #qr {
-      width: 400px; height: 400px; background: #fff; padding: 10px; border-radius: 8px;
-      display: flex; align-items: center; justify-content: center;
-    }
-    #qr > svg, #qr > canvas { width: 100% !important; height: 100% !important; }
-    .tiny { font-size: 11px; color: var(--muted); text-align: center; }
-
-    .toggle-wrap { display: flex; align-items: center; gap: 12px; margin-top: 12px; justify-content: flex-start; }
-    .toggle-label { font-size: 12px; color: var(--muted); text-transform: uppercase; margin-top:-3px; }
+    /* Toggle */
+    .toggle-wrap { display: inline-flex; align-items: center; gap: 12px; margin-top: 16px; height: var(--h); padding: 0 10px 0 20px; border: 1px solid var(--line); border-radius: var(--pill); cursor: pointer; }
+    .toggle-wrap .toggle-label { margin: 0; color: var(--ink); font-size: 14px; }
     .switch { position: relative; width: 52px; height: 30px; }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute; inset: 0; cursor: pointer;
-      background: #05070a; border: 1px solid #2a3542; border-radius: 999px; transition: background .2s;
-    }
-    .slider:before {
-      content: ""; position: absolute; height: 20px; width: 20px; left: 4px; top: 4px;
-      background: white; border-radius: 50%; transition: transform .2s;
-    }
-    .switch input:checked + .slider { background: #1f2b3d; }
-    .switch input:checked + .slider:before { transform: translateX(22px); }
+    .switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+    .slider { position: absolute; inset: 0; pointer-events: none; background: var(--field); border: 1px solid var(--line-hi); border-radius: var(--pill); transition: background .2s; }
+    .slider::before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; border-radius: 50%; background: #fff; transition: transform .2s; }
+    .switch input:checked + .slider { background: var(--accent); border-color: var(--accent); }
+    .switch input:checked + .slider::before { transform: translateX(22px); }
+    .switch input:focus-visible + .slider { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-    .footer-logo { margin-top: 50px; display: flex; justify-content: flex-start; }
-    .footer-logo img { width: 120px; opacity: 0.9; }
-
-    details.advanced { border-top: 1px solid #1e2530; margin-top: 16px; padding-top: 12px; }
-    details.advanced summary {
-      list-style: none; cursor: pointer; font-weight: 600; padding: 10px 0;
-      display: flex; align-items: center; gap: 8px;
+    /* Buttons */
+    button {
+      border: 1px solid var(--line); background: #182232; color: var(--ink);
+      height: var(--h); padding: 0 20px; border-radius: var(--pill); cursor: pointer;
+      font: inherit; font-weight: 500; white-space: nowrap;
     }
-    details.advanced summary::before {
-      content: "▸"; font-size: 14px; color: var(--muted); transform: translateY(-1px); transition: transform .2s;
-    }
-    details.advanced[open] summary::before { transform: rotate(90deg) translateX(-2px); }
-    .muted { color: var(--muted); font-size: 12px; }
+    button:hover { background: #233149; }
 
-    .row2-3 { display: grid; gap: 14px; grid-template-columns: 1fr 1fr 1fr; }
-    .kv-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; margin-top: 10px; }
-    .kv-row button { white-space: nowrap; }
+    /* Resulting URL */
+    .result { margin-top: 22px; }
+    .urlbox { display: flex; align-items: center; gap: 8px; }
+    .url { flex: 1; min-width: 0; min-height: var(--h); display: flex; align-items: center; padding: 7px 20px; border: 1px solid var(--line-hi); border-radius: 26px; background: var(--field); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5; word-break: break-all; }
+    #copyBtn { background: var(--ink); border-color: var(--ink); color: #0a0e14; min-width: 112px; }
+    #copyBtn:hover { background: #fff; }
+    @media (max-width: 620px) { .urlbox { flex-wrap: wrap; } .url { flex-basis: 100%; } .urlbox button { flex: 1; } }
+
+    /* Advanced */
+    details.advanced { margin-top: 20px; }
+    details.advanced summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; height: var(--h); padding: 0 20px; border: 1px solid var(--line); border-radius: var(--pill); font-weight: 500; }
+    details.advanced summary::-webkit-details-marker { display: none; }
+    details.advanced summary:hover { border-color: var(--line-hi); }
+    details.advanced summary::after { content: "+"; font-size: 20px; font-weight: 400; color: var(--muted); }
+    details.advanced[open] summary::after { content: "−"; }
+    .muted { color: var(--muted); font-size: 13px; margin: 14px 6px; }
+    .row2-3 { display: grid; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .row2-3 + .row2-3, .custom { margin-top: 14px; }
+    @media (max-width: 620px) { .row2-3 { grid-template-columns: minmax(0, 1fr); } }
+    .kv-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; gap: 8px; margin-bottom: 8px; }
+        @media (max-width: 500px) { .kv-row { grid-template-columns: minmax(0,1fr); } }
+    .btnrow { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Preview */
+    .qr-card h2 { text-align: center; }
+    #qr { width: 100%; max-width: 360px; aspect-ratio: 1; margin: 0 auto; padding: 18px; background: #fff; border-radius: 28px; }
+    #qr > svg, #qr > canvas { display: block; width: 100%; height: 100%; }
+    .tiny { font-size: 12px; line-height: 1.5; color: var(--muted); text-align: center; word-break: break-all; margin: 14px 4px 18px; }
+    .downloads { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .downloads .glow-btn { grid-column: 1 / -1; }
 
     /* Glow button */
-    .glow-btn { --inset: 40px; position: relative; isolation: isolate; color: #fff !important; background: #121721; padding: .8em 1.4em; border-radius: 80px; }
+    .glow-btn { --inset: 40px; position: relative; isolation: isolate; border-color: var(--accent); }
     .glow-btn:hover:not(:active) { box-shadow: 0 4px 8px -2px hsl(var(--glow-hue) 50% 20% / 50%); }
     .glow-btn .shimmer {
       position: absolute; inset: calc(var(--inset) * -1); border-radius: inherit; pointer-events: none;
@@ -196,168 +167,118 @@
       mix-blend-mode: plus-lighter; animation: shimmer 1s linear infinite both; z-index: 1;
     }
     .glow-btn:hover .shimmer::before, .glow-btn:hover .shimmer::after { opacity: 1; animation: shine 1.2s ease-in 1 forwards; }
-    .glow-btn .shimmer::before, .glow-btn .shimmer::after {
-      opacity: 0; content: ""; border-radius: inherit; position: absolute; inset: var(--inset); pointer-events: none; transition: all .5s ease;
-    }
+    .glow-btn .shimmer::before, .glow-btn .shimmer::after { opacity: 0; content: ""; border-radius: var(--pill); position: absolute; inset: var(--inset); pointer-events: none; transition: all .5s ease; }
     .glow-btn .shimmer::before {
-      box-shadow: 0 0 calc(var(--inset)*0.1) 2px hsl(var(--glow-hue) 20% 95%),
-                  0 0 calc(var(--inset)*0.18) 4px hsl(var(--glow-hue) 20% 80%),
-                  0 0 calc(var(--inset)*0.33) 4px hsl(var(--glow-hue) 50% 70%),
-                  0 0 calc(var(--inset)*0.66) 5px hsl(var(--glow-hue) 100% 70%);
-      z-index:-1;
+      box-shadow: 0 0 calc(var(--inset)*0.1) 2px hsl(var(--glow-hue) 20% 95%), 0 0 calc(var(--inset)*0.18) 4px hsl(var(--glow-hue) 20% 80%),
+                  0 0 calc(var(--inset)*0.33) 4px hsl(var(--glow-hue) 50% 70%), 0 0 calc(var(--inset)*0.66) 5px hsl(var(--glow-hue) 100% 70%);
+      z-index: -1;
     }
-    .glow-btn .shimmer::after {
-      box-shadow: inset 0 0 0 1px hsl(var(--glow-hue) 70% 95%),
-                  inset 0 0 2px 1px hsl(var(--glow-hue) 100% 80%),
-                  inset 0 0 5px 2px hsl(var(--glow-hue) 100% 70%);
-      z-index:2;
-    }
-    .glow-btn .text {
-      position: relative; z-index: 3; color: #ffffff; background-clip: text; -webkit-background-clip: text;
-      background-image: linear-gradient(120deg, transparent, hsla(var(--glow-hue),100%,80%,.66) 40%, hsla(var(--glow-hue),100%,90%,.9) 50%, transparent 52%);
-      background-size: 300% 300%; background-position: center 200%;
-    }
-    .glow-btn:hover .text { animation: text .66s ease-in 1 both; }
+    .glow-btn .shimmer::after { box-shadow: inset 0 0 0 1px hsl(var(--glow-hue) 70% 95%), inset 0 0 2px 1px hsl(var(--glow-hue) 100% 80%), inset 0 0 5px 2px hsl(var(--glow-hue) 100% 70%); z-index: 2; }
+    .glow-btn .text { position: relative; z-index: 3; }
+    .glow-btn:hover .text { background-clip: text; -webkit-background-clip: text; background-image: linear-gradient(120deg, transparent, hsla(var(--glow-hue),100%,80%,.66) 40%, hsla(var(--glow-hue),100%,90%,.9) 50%, transparent 52%); background-size: 300% 300%; animation: text .66s ease-in 1 both; }
 
-    /* --------- Right column wrapper so badge is OUTSIDE the card --------- */
-    .qr-stack { display: flex; flex-direction: column; }
-    .qr-stack .card { margin: 0; }
-    .warn-wrap {
-      margin-top: 14px;
-      padding: 0 0px;
-    }
-    .warn-badge {
-      display: flex; align-items: center; gap: 12px;
-      padding: 14px 18px;
-      border-radius: 12px;
-      background: linear-gradient(180deg, #2b1f0a 0%, #2c1f0b 100%);
-      border: 1px solid #6b4e0f;
-      color: #f7d07a;
-      font-size: 12px; line-height: 1.25; font-weight: 500;
-      box-shadow: 0 6px 14px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
-      user-select: none;
-    }
-    .warn-badge .dot {
-      width: 8px; height: 8px; max-height:8px; border-radius: 999px; background: #f59e0b;
-      box-shadow: 0 0 0 3px rgba(245,158,11,.15), 0 0 14px rgba(245,158,11,.8);
-      animation: pulse 1.6s ease-in-out infinite;
-    }
-    @keyframes pulse { 0%,100%{transform:scale(1);opacity:1;} 50%{transform:scale(1.4);opacity:.75;} }
+    .footer-logo { margin-top: 40px; }
+    .footer-logo img { width: 120px; opacity: .9; }
+
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
 <body>
 <div class="wrap">
   <h1>CultureFly QR Builder</h1>
-  <p class="sub-header">Exclusively for use by the Packaging and Marketing Teams</p>
+  <p class="sub-header">Exclusively for use by the Packaging and Marketing teams</p>
 
   <div class="grid">
-    <!-- LEFT: Build URL -->
-    <div class="card">
-      <header>Build URL</header>
-      <div class="content">
-        <div class="row">
-          <div>
-            <label for="property">Property</label>
-            <select id="property"></select>
-          </div>
-          <div>
-            <label for="formFactor">Form Factor</label>
-            <select id="formFactor"></select>
-          </div>
+    <main class="card">
+      <h2>Build URL</h2>
+      <div class="row">
+        <div class="field">
+          <label id="propertyLabel" for="property">Property</label>
+          <select id="property" data-search="Search properties"></select>
         </div>
-
-        <div class="toggle-wrap">
-          <span class="toggle-label">Artist Series</span>
-          <label class="switch">
-            <input type="checkbox" id="artistToggle" />
-            <span class="slider"></span>
-          </label>
+        <div class="field">
+          <label id="formFactorLabel" for="formFactor">Form factor</label>
+          <select id="formFactor"></select>
         </div>
+      </div>
 
-        <div class="row3" style="margin-top:14px">
-          <div>
-            <label for="extra">Additional Parameter</label>
+      <label class="toggle-wrap">
+        <span class="toggle-label">Artist Series</span>
+        <span class="switch">
+          <input type="checkbox" id="artistToggle" />
+          <span class="slider"></span>
+        </span>
+      </label>
+
+      <div class="row3">
+          <div class="field">
+            <label for="extra">Additional parameter</label>
             <input id="extra" type="text" placeholder="e.g. nycc" />
           </div>
-          <div>
+          <div class="field">
             <label for="size">Export size (px)</label>
-            <input id="size" type="number" min="256" max="4096" step="32" value="1200" />
+            <div class="stepper">
+              <button type="button" data-step="-1" data-for="size" aria-label="Decrease export size (px)">−</button>
+              <input id="size" type="number" min="256" max="4096" step="32" value="1200" />
+              <button type="button" data-step="1" data-for="size" aria-label="Increase export size (px)">+</button>
+            </div>
           </div>
-          <div>
+          <div class="field">
             <label for="margin">Quiet zone (px)</label>
-            <input id="margin" type="number" min="0" max="50" step="1" value="8" />
-          </div>
-        </div>
-
-        <div style="margin-top:14px">
-          <label>Resulting URL</label>
-          <div class="urlbox">
-            <div class="url" id="urlOut">https://culturefly.com/</div>
-          </div>
-          <div class="btnrow btnrow--left">
-            <button id="copyBtn">Copy URL</button>
-            <button id="openBtn">Open URL</button>
-            <button class="primary" id="makeBtn">Generate / Refresh Preview</button>
-          </div>
-        </div>
-
-        <!-- Advanced -->
-        <details class="advanced" id="advDetails">
-          <summary>Advanced: UTM / Query Params</summary>
-          <p class="muted" style="margin-top:-4px;margin-bottom:10px;">Only non-empty fields are appended. Values are URL-encoded automatically.</p>
-
-          <div class="row2-3">
-            <div><label for="utm_source">utm_source</label><input id="utm_source" type="text" placeholder="e.g. qr" /></div>
-            <div><label for="utm_medium">utm_medium</label><input id="utm_medium" type="text" placeholder="e.g. print" /></div>
-            <div><label for="utm_campaign">utm_campaign</label><input id="utm_campaign" type="text" placeholder="e.g. nycc-2025" /></div>
-          </div>
-
-          <div class="row2-3" style="margin-top:14px">
-            <div><label for="utm_term">utm_term</label><input id="utm_term" type="text" placeholder="optional" /></div>
-            <div><label for="utm_content">utm_content</label><input id="utm_content" type="text" placeholder="optional" /></div>
-            <div><label for="utm_id">utm_id</label><input id="utm_id" type="text" placeholder="optional" /></div>
-          </div>
-
-          <div style="margin-top:16px">
-            <label>Custom Parameters</label>
-            <div id="kvContainer"></div>
-            <div class="btnrow btnrow--left" style="margin-top:8px">
-              <button id="addKVBtn" type="button">Add Custom Param</button>
-              <button id="clearKVBtn" type="button">Clear Custom Params</button>
+            <div class="stepper">
+              <button type="button" data-step="-1" data-for="margin" aria-label="Decrease quiet zone (px)">−</button>
+              <input id="margin" type="number" min="0" max="50" step="1" value="8" />
+              <button type="button" data-step="1" data-for="margin" aria-label="Increase quiet zone (px)">+</button>
             </div>
           </div>
-        </details>
       </div>
-    </div>
 
-    <!-- RIGHT: QR card + OUTSIDE badge -->
-    <div class="qr-stack">
-      <div class="card">
-        <header>QR Preview</header>
-        <div class="content">
-          <div class="qrWrap">
-            <div id="qr"></div>
-            <div class="tiny" id="qrNote">QR will appear here.</div>
-            <div class="btnrow">
-              <button id="pngBtn">Download PNG</button>
-              <button id="svgBtn" class="glow-btn">
-                <span class="text">Download SVG</span>
-                <span class="shimmer" aria-hidden="true"></span>
-              </button>
-              <button id="pdfBtn">Download PDF</button>
-            </div>
+      <div class="result">
+        <span class="label">Resulting URL</span>
+        <div class="urlbox">
+          <div class="url" id="urlOut">https://culturefly.com/</div>
+          <button type="button" id="openBtn">Open URL</button>
+          <button type="button" id="copyBtn">Copy URL</button>
+        </div>
+      </div>
+
+      <details class="advanced" id="advDetails">
+        <summary>UTM and query parameters</summary>
+        <p class="muted">Only filled-in fields are added to the URL. Values are encoded automatically.</p>
+        <div class="row2-3">
+            <div class="field"><label for="utm_source">utm_source</label><input id="utm_source" type="text" placeholder="e.g. qr" /></div>
+            <div class="field"><label for="utm_medium">utm_medium</label><input id="utm_medium" type="text" placeholder="e.g. print" /></div>
+            <div class="field"><label for="utm_campaign">utm_campaign</label><input id="utm_campaign" type="text" placeholder="e.g. nycc-2025" /></div>
+        </div>
+        <div class="row2-3">
+            <div class="field"><label for="utm_term">utm_term</label><input id="utm_term" type="text" placeholder="optional" /></div>
+            <div class="field"><label for="utm_content">utm_content</label><input id="utm_content" type="text" placeholder="optional" /></div>
+            <div class="field"><label for="utm_id">utm_id</label><input id="utm_id" type="text" placeholder="optional" /></div>
+        </div>
+        <div class="custom">
+          <span class="label">Custom parameters</span>
+          <div id="kvContainer"></div>
+          <div class="btnrow">
+            <button id="addKVBtn" type="button">Add parameter</button>
+            <button id="clearKVBtn" type="button">Clear all</button>
           </div>
         </div>
-      </div>
+      </details>
+    </main>
 
-      <!-- NOW truly outside the card -->
-      <div class="warn-wrap">
-        <div id="warnBadge" class="warn-badge" role="status" aria-live="polite">
-          <span class="dot" aria-hidden="true"></span>
-          <span>Reminder: click <strong>Generate / Refresh Preview</strong> before downloading.</span>
-        </div>
+    <aside class="card qr-card">
+      <h2>QR preview</h2>
+      <div id="qr"></div>
+      <div class="tiny" id="qrNote" aria-live="polite">QR will appear here.</div>
+      <div class="downloads">
+        <button type="button" id="svgBtn" class="glow-btn">
+          <span class="text">Download SVG</span>
+          <span class="shimmer" aria-hidden="true"></span>
+        </button>
+        <button type="button" id="pngBtn">Download PNG</button>
+        <button type="button" id="pdfBtn">Download PDF</button>
       </div>
-    </div>
+    </aside>
   </div>
 
   <div class="footer-logo">
@@ -506,8 +427,8 @@ function addKVRow(key="", val=""){
     <input type="text" data-kv="val" placeholder="value" value="${val.replace(/"/g,'&quot;')}" />
     <button type="button" class="removeKVBtn">Remove</button>
   `;
-  row.addEventListener('input', refreshURL);
-  row.querySelector('.removeKVBtn').addEventListener('click', () => { row.remove(); refreshURL(); });
+  row.addEventListener('input', makePreview);
+  row.querySelector('.removeKVBtn').addEventListener('click', () => { row.remove(); makePreview(); });
   kvContainer.appendChild(row);
 }
 
@@ -559,19 +480,28 @@ function qrOptions(size, margin, data, type="svg"){
   };
 }
 
-const PREVIEW_SIZE = 400;
+/* The preview is drawn at export size and scaled down, so it matches the download. */
+function clampNumber(el, fallback){
+  const n = parseInt(el.value, 10);
+  if (Number.isNaN(n)) return fallback;
+  return Math.max(Number(el.min), Math.min(Number(el.max), n));
+}
 
 function makePreview(){
-  const data  = refreshURL();
+  const data = refreshURL();
+  qrNode.innerHTML = "";
   if (typeof QRCodeStyling === "undefined"){
     qrNote.textContent = "QR library failed to load. Check your connection and reload.";
     return;
   }
-  const quiet = Math.max(0, Math.min(50, parseInt(marginEl.value || "8", 10)));
-  qrNode.innerHTML = "";
-  const qr = new QRCodeStyling(qrOptions(PREVIEW_SIZE, quiet, data, "svg"));
-  qr.append(qrNode);
-  qrNote.textContent = "QR generated for: " + data;
+  const size = clampNumber(sizeEl, 1200);
+  try {
+    new QRCodeStyling(qrOptions(size, clampNumber(marginEl, 8), data, "svg")).append(qrNode);
+    qrNode.querySelector("svg")?.setAttribute("viewBox", `0 0 ${size} ${size}`);
+    qrNote.textContent = "QR code for " + data;
+  } catch (err) {
+    qrNote.textContent = "This URL is too long for a QR code. Remove some parameters.";
+  }
 }
 
 /* ---------- Downloads ---------- */
@@ -587,8 +517,8 @@ function triggerDownload(blob, filename){
 
 async function downloadPNG(){
   const data  = refreshURL();
-  const size  = parseInt(sizeEl.value || "1200", 10);
-  const quiet = parseInt(marginEl.value || "8", 10);
+  const size  = clampNumber(sizeEl, 1200);
+  const quiet = clampNumber(marginEl, 8);
   const qr    = new QRCodeStyling(qrOptions(size, quiet, data, "canvas"));
   const blob  = await qr.getRawData("png");
   triggerDownload(blob, "culturefly-qr.png");
@@ -596,8 +526,8 @@ async function downloadPNG(){
 
 async function downloadSVG(){
   const data  = refreshURL();
-  const size  = parseInt(sizeEl.value || "1200", 10);
-  const quiet = parseInt(marginEl.value || "8", 10);
+  const size  = clampNumber(sizeEl, 1200);
+  const quiet = clampNumber(marginEl, 8);
   const qr    = new QRCodeStyling(qrOptions(size, quiet, data, "svg"));
   const blob  = await qr.getRawData("svg");
   triggerDownload(blob, "culturefly-qr.svg");
@@ -605,8 +535,8 @@ async function downloadSVG(){
 
 async function downloadPDF(){
   const data     = refreshURL();
-  const baseSize = parseInt(sizeEl.value || "1200", 10);
-  const quiet    = parseInt(marginEl.value || "8", 10);
+  const baseSize = clampNumber(sizeEl, 1200);
+  const quiet    = clampNumber(marginEl, 8);
   const px       = baseSize * 3;
   const qr       = new QRCodeStyling(qrOptions(px, quiet * 3, data, "canvas"));
   const pngBlob  = await qr.getRawData("png");
@@ -650,25 +580,143 @@ async function copyURLToClipboard(){
 }
 
 /* ---------- Events ---------- */
-document.getElementById('makeBtn').onclick = makePreview;
 document.getElementById('pngBtn').onclick  = downloadPNG;
 document.getElementById('svgBtn').onclick  = downloadSVG;
 document.getElementById('pdfBtn').onclick  = downloadPDF;
 document.getElementById('copyBtn').onclick = copyURLToClipboard;
 document.getElementById('openBtn').onclick = () => window.open(refreshURL(), "_blank");
 
-[propertyEl, formFactorEl, extraEl, sizeEl, marginEl].forEach(el => el.addEventListener('change', refreshURL));
-artistToggle.addEventListener('change', refreshURL);
-
-[utmSourceEl, utmMediumEl, utmCampaignEl, utmTermEl, utmContentEl, utmIdEl].forEach(el => {
-  el.addEventListener('input', refreshURL);
+[propertyEl, formFactorEl, artistToggle].forEach(el => el.addEventListener('change', makePreview));
+[extraEl, sizeEl, marginEl, utmSourceEl, utmMediumEl, utmCampaignEl, utmTermEl, utmContentEl, utmIdEl].forEach(el => {
+  el.addEventListener('input', makePreview);
 });
 
+/* ---------- Number steppers ---------- */
+document.querySelectorAll('[data-step]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const input = document.getElementById(btn.dataset.for);
+    const next = clampNumber(input, Number(input.defaultValue)) + Number(btn.dataset.step) * Number(input.step);
+    input.value = Math.max(Number(input.min), Math.min(Number(input.max), next));
+    makePreview();
+  });
+});
+[sizeEl, marginEl].forEach(el => el.addEventListener('change', () => {
+  el.value = clampNumber(el, Number(el.defaultValue));
+  makePreview();
+}));
+
 addKVBtn.addEventListener('click', () => addKVRow());
-clearKVBtn.addEventListener('click', () => { kvContainer.innerHTML = ""; refreshURL(); });
+clearKVBtn.addEventListener('click', () => { kvContainer.innerHTML = ""; makePreview(); });
+
+/* ---------- Custom dropdowns ---------- */
+/* The hidden <select> still holds the value, so the URL logic reads it as before. */
+function enhanceSelect(select){
+  const id = select.id;
+  const labelId = id + "Label";
+  const searchText = select.dataset.search;
+  const wrap = document.createElement("div");
+  wrap.className = "dd";
+  select.before(wrap);
+  wrap.append(select);
+  select.classList.add("dd-native");
+  wrap.insertAdjacentHTML("beforeend", `
+    <button type="button" class="dd-btn" id="${id}Btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="${labelId} ${id}Value">
+      <span class="dd-value" id="${id}Value"></span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <div class="dd-panel" hidden>
+      ${searchText ? `<input type="text" class="dd-search" placeholder="${searchText}" aria-label="${searchText}" aria-controls="${id}List" autocomplete="off">` : ""}
+      <ul class="dd-list" id="${id}List" role="listbox" tabindex="-1" aria-labelledby="${labelId}"></ul>
+    </div>`);
+
+  const btn = wrap.querySelector(".dd-btn");
+  const value = wrap.querySelector(".dd-value");
+  const panel = wrap.querySelector(".dd-panel");
+  const search = wrap.querySelector(".dd-search");
+  const list = wrap.querySelector(".dd-list");
+  const focusTarget = search || list;
+  let shown = [], active = 0, typed = "", typedTimer;
+
+  document.getElementById(labelId).htmlFor = id + "Btn";
+  value.textContent = select.value;
+
+  function render(){
+    const q = (search?.value || "").trim().toLowerCase();
+    shown = [...select.options].map(o => o.value).filter(v => v.toLowerCase().includes(q));
+    list.innerHTML = "";
+    shown.forEach((v, i) => {
+      const li = document.createElement("li");
+      li.className = "dd-opt";
+      li.id = `${id}Opt${i}`;
+      li.setAttribute("role", "option");
+      li.setAttribute("aria-selected", v === select.value);
+      li.textContent = v;
+      li.addEventListener("mousemove", () => setActive(i, false));
+      li.addEventListener("click", () => choose(i));
+      list.append(li);
+    });
+    if (!shown.length) list.innerHTML = '<li class="dd-empty">No matches</li>';
+  }
+
+  function setActive(i, scroll = true){
+    if (!shown.length) { focusTarget.removeAttribute("aria-activedescendant"); return; }
+    active = Math.max(0, Math.min(shown.length - 1, i));
+    [...list.children].forEach((li, n) => li.classList.toggle("active", n === active));
+    const li = list.children[active];
+    focusTarget.setAttribute("aria-activedescendant", li.id);
+    if (scroll) li.scrollIntoView({ block: "nearest" });
+  }
+
+  function open(){
+    if (search) search.value = "";
+    render();
+    panel.hidden = false;
+    wrap.classList.add("open");
+    btn.setAttribute("aria-expanded", "true");
+    focusTarget.focus({ preventScroll: true });
+    setActive(shown.indexOf(select.value));
+  }
+
+  function close(refocus){
+    panel.hidden = true;
+    wrap.classList.remove("open");
+    btn.setAttribute("aria-expanded", "false");
+    if (refocus) btn.focus();
+  }
+
+  function choose(i){
+    if (!shown[i]) return;
+    select.value = shown[i];
+    value.textContent = select.value;
+    close(true);
+    select.dispatchEvent(new Event("change"));
+  }
+
+  btn.addEventListener("click", () => panel.hidden ? open() : close(true));
+  btn.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); open(); }
+  });
+  search?.addEventListener("input", () => { render(); setActive(0); });
+  panel.addEventListener("keydown", e => {
+    const moves = { ArrowDown: active + 1, ArrowUp: active - 1, PageDown: active + 7, PageUp: active - 7 };
+    if (e.key in moves) { e.preventDefault(); setActive(moves[e.key]); }
+    else if (e.key === "Enter" || (e.key === " " && !search)) { e.preventDefault(); choose(active); }
+    else if (e.key === "Escape") { e.preventDefault(); close(true); }
+    else if (e.key === "Tab") { close(true); }
+    else if (!search && e.key.length === 1) {
+      clearTimeout(typedTimer);
+      typed += e.key.toLowerCase();
+      typedTimer = setTimeout(() => typed = "", 600);
+      const hit = shown.findIndex(v => v.toLowerCase().startsWith(typed));
+      if (hit > -1) setActive(hit);
+    }
+  });
+  document.addEventListener("pointerdown", e => { if (!wrap.contains(e.target)) close(false); });
+  wrap.addEventListener("focusout", e => { if (e.relatedTarget && !wrap.contains(e.relatedTarget)) close(false); });
+}
+[propertyEl, formFactorEl].forEach(enhanceSelect);
 
 /* ---------- Init ---------- */
-refreshURL();
 makePreview();
 </script>
 </body>
