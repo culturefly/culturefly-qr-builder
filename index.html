@@ -109,7 +109,6 @@
     .dd-opt[aria-selected="true"]::after { content: "✓"; }
     .dd-empty { padding: 12px 16px; color: var(--muted); }
     .hint { margin: 8px 0 0 6px; font-size: 12px; line-height: 1.4; color: var(--muted); }
-    .hint code { font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--ink); }
     .dd-group { flex: none; padding: 10px 20px 2px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 
     /* Toggle */
@@ -205,7 +204,6 @@
         <div class="field">
           <label id="propertyLabel" for="property">Property</label>
           <select id="property" data-search="Search properties"></select>
-          <p class="hint" id="propertyHint" hidden></p>
         </div>
         <div class="field">
           <label id="formFactorLabel" for="formFactor">Form factor</label>
@@ -542,13 +540,10 @@ function clampNumber(el, fallback){
   return Math.max(Number(el.min), Math.min(Number(el.max), n));
 }
 
-/* Short notes under the Property and Form factor fields when a collab is selected. */
+/* Note under the Form factor field when a collab limits the available form factors. */
 function updateCollabHints(){
   const collab = COLLABS.find(c => c.label === propertyEl.value);
-  const propHint = document.getElementById('propertyHint');
   const ffHint   = document.getElementById('formFactorHint');
-  propHint.hidden = !collab;
-  if (collab) propHint.innerHTML = `Collab · the URL uses <code>${collabSlug(collab)}</code> (no “x”)`;
   ffHint.hidden = !collab?.formFactors;
   if (collab?.formFactors) ffHint.textContent = "Limited to the form factors this collab ships in.";
 }
