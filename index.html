@@ -108,6 +108,9 @@
     .dd-opt[aria-selected="true"].active { box-shadow: inset 0 0 0 2px #fff; }
     .dd-opt[aria-selected="true"]::after { content: "✓"; }
     .dd-empty { padding: 12px 16px; color: var(--muted); }
+    .hint { margin: 8px 0 0 6px; font-size: 12px; line-height: 1.4; color: var(--muted); }
+    .hint code { font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--ink); }
+    .dd-group { flex: none; padding: 10px 20px 2px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 
     /* Toggle */
     .toggle-wrap { display: inline-flex; align-items: center; gap: 12px; margin: 18px 0 2px 6px; cursor: pointer; }
@@ -202,10 +205,12 @@
         <div class="field">
           <label id="propertyLabel" for="property">Property</label>
           <select id="property" data-search="Search properties"></select>
+          <p class="hint" id="propertyHint" hidden></p>
         </div>
         <div class="field">
           <label id="formFactorLabel" for="formFactor">Form factor</label>
           <select id="formFactor"></select>
+          <p class="hint" id="formFactorHint" hidden></p>
         </div>
       </div>
 
@@ -302,7 +307,7 @@
 <script>
 /* ---------- Data ---------- */
 const PROPERTIES = [
-  "Generic","Adventure Time","Alien","Aristocats","Astro Bot","Avatar the Last Airbender","Beavis and Butt-Head","Blumhouse","Bob's Burgers","Brother Bear","Cars","Chainsaw Man","Chucky",
+  "Generic","Adventure Time","Alien","Aristocats","Astro Bot","Avatar the Last Airbender","Beavis and Butt-Head","Blumhouse","Bob's Burgers","Brother Bear","Care Bears","Cars","Chainsaw Man","Chucky",
   "Coraline","Corpse Bride","Dr. Seuss Cat in the Hat","Dr. Seuss The Grinch","Dandy's World",
   "Disney Cats","Family Guy","Fourth Wing","Futurama","Ghostface","Gremlins","Halloween","Harry Potter","How To Train Your Dragon",
   "Invader Zim","It","Jujutsu Kaisen","King of the Hill","Lamb Chop","The Land Before Time","Lilo & Stitch","M3GAN","Minecraft","Moana","Molang","Monsters, Inc.","Mortal Kombat",
@@ -310,6 +315,17 @@ const PROPERTIES = [
   "SpongeBob","Stranger Things","Texas Chainsaw Massacre","The Last of Us","The Purge","Toy Story",
   "Transformers","Universal Horror","Wallace & Gromit","Wicked","Winnie-the-Pooh"
 ];
+
+/* Collabs: the label keeps the "x" for display, but the URL slug drops it
+   ("Care Bears x Shrek" -> "care-bears-shrek"). List the primary property first;
+   that order is what ends up in the URL. Optional per collab:
+     slug:        override the derived URL slug
+     formFactors: only offer these form factors (Generic is always offered),
+                  e.g. formFactors: ["Plush Bag Clips", "Stackables"] */
+const COLLABS = [
+  { label: "Care Bears x Shrek" }
+];
+const COLLAB_LABELS = COLLABS.map(c => c.label);
 
 const FORM_FACTORS = [
   "Generic","3\" Bobbleheads","4.5\" Vinyl Figures (FlyGuys)","4.5\" Vinyl Figures w/ Acrylic (FlyGuys+)",
@@ -332,9 +348,15 @@ function slugify(input){
     .toLowerCase();
 }
 
+function collabSlug(c){
+  return c.slug || c.label.split(/\s+x\s+/i).map(slugify).join("-");
+}
+
 // Special mapping for properties that need non-standard slugs
 function mapPropertyToSlug(property) {
   if (!property) return "";
+  const collab = COLLABS.find(c => c.label === property);
+  if (collab) return collabSlug(collab);
   const lower = property.toLowerCase();
   // force Monsters, Inc. to "monsters-inc"
   if (lower.includes("monsters") && lower.includes("inc")) {
@@ -400,7 +422,26 @@ function addOptions(el, items){
   el.appendChild(frag);
 }
 addOptions(propertyEl, PROPERTIES);
+if (COLLAB_LABELS.length){
+  const grp = document.createElement('optgroup');
+  grp.label = "Collabs";
+  addOptions(grp, COLLAB_LABELS);
+  propertyEl.appendChild(grp);
+}
 addOptions(formFactorEl, FORM_FACTORS);
+
+/* A collab with a `formFactors` list only offers those form factors (plus Generic). */
+function syncFormFactors(){
+  const collab = COLLABS.find(c => c.label === propertyEl.value);
+  const allowed = collab?.formFactors
+    ? FORM_FACTORS.filter(f => f === "Generic" || collab.formFactors.includes(f))
+    : FORM_FACTORS;
+  const prev = formFactorEl.value;
+  formFactorEl.innerHTML = "";
+  addOptions(formFactorEl, allowed);
+  formFactorEl.value = allowed.includes(prev) ? prev : allowed[0];
+  formFactorEl.dispatchEvent(new Event("refresh"));
+}
 
 /* ---------- Advanced Params ---------- */
 function getText(el){ return (el?.value ?? "").trim(); }
@@ -501,7 +542,19 @@ function clampNumber(el, fallback){
   return Math.max(Number(el.min), Math.min(Number(el.max), n));
 }
 
+/* Short notes under the Property and Form factor fields when a collab is selected. */
+function updateCollabHints(){
+  const collab = COLLABS.find(c => c.label === propertyEl.value);
+  const propHint = document.getElementById('propertyHint');
+  const ffHint   = document.getElementById('formFactorHint');
+  propHint.hidden = !collab;
+  if (collab) propHint.innerHTML = `Collab · the URL uses <code>${collabSlug(collab)}</code> (no “x”)`;
+  ffHint.hidden = !collab?.formFactors;
+  if (collab?.formFactors) ffHint.textContent = "Limited to the form factors this collab ships in.";
+}
+
 function makePreview(){
+  updateCollabHints();
   const data = refreshURL();
   qrNode.innerHTML = "";
   if (typeof QRCodeStyling === "undefined"){
@@ -601,6 +654,7 @@ document.getElementById('pdfBtn').onclick  = downloadPDF;
 document.getElementById('copyBtn').onclick = copyURLToClipboard;
 document.getElementById('openBtn').onclick = () => window.open(refreshURL(), "_blank");
 
+propertyEl.addEventListener('change', syncFormFactors);
 [propertyEl, formFactorEl, artistToggle].forEach(el => el.addEventListener('change', makePreview));
 [extraEl, sizeEl, marginEl, utmSourceEl, utmMediumEl, utmCampaignEl, utmTermEl, utmContentEl, utmIdEl].forEach(el => {
   el.addEventListener('input', makePreview);
@@ -626,6 +680,8 @@ clearKVBtn.addEventListener('click', () => { kvContainer.innerHTML = ""; makePre
 /* ---------- Search ---------- */
 /* Extra spellings people might type. Add more as "Exact title": ["spelling"]. */
 const SEARCH_ALIASES = { "M3GAN": ["megan"] };
+/* Collabs are also findable without the "x" (e.g. "care bears shrek"). */
+COLLABS.forEach(c => { SEARCH_ALIASES[c.label] = [c.label.split(/\s+x\s+/i).join(" ")]; });
 
 /* Ignores case, spaces and punctuation, and treats "&" as "and". */
 const squash = text => text.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]/g, "");
@@ -663,12 +719,24 @@ function enhanceSelect(select){
 
   document.getElementById(labelId).htmlFor = id + "Btn";
   value.textContent = select.value;
+  select.addEventListener("refresh", () => { value.textContent = select.value; });
 
   function render(){
     const q = search?.value || "";
-    shown = [...select.options].map(o => o.value).filter(v => matches(v, q));
+    const opts = [...select.options].filter(o => matches(o.value, q));
+    shown = opts.map(o => o.value);
     list.innerHTML = "";
+    let group = "";
     shown.forEach((v, i) => {
+      const g = opts[i].parentElement.label || "";
+      if (g && g !== group) {
+        const h = document.createElement("li");
+        h.className = "dd-group";
+        h.setAttribute("role", "presentation");
+        h.textContent = g;
+        list.append(h);
+      }
+      group = g;
       const li = document.createElement("li");
       li.className = "dd-opt";
       li.id = `${id}Opt${i}`;
@@ -685,8 +753,9 @@ function enhanceSelect(select){
   function setActive(i, scroll = true){
     if (!shown.length) { focusTarget.removeAttribute("aria-activedescendant"); return; }
     active = Math.max(0, Math.min(shown.length - 1, i));
-    [...list.children].forEach((li, n) => li.classList.toggle("active", n === active));
-    const li = list.children[active];
+    const items = list.querySelectorAll(".dd-opt");
+    items.forEach((li, n) => li.classList.toggle("active", n === active));
+    const li = items[active];
     focusTarget.setAttribute("aria-activedescendant", li.id);
     if (scroll) li.scrollIntoView({ block: "nearest" });
   }
